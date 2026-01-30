@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Home</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .kpi h2 {
+            font-size: 2em;
+            margin: 0;
+        }
+
+        .kpi p {
+            margin: 5px 0 0 0;
+            font-size: 1em;
+            color: #ddd;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Dashboard Home</h1>
+
+        <!-- KPIs -->
+        <div class="kpi-container">
+            <div class="kpi">
+                <h2 id="total-production">120</h2>
+                <p>Total Production</p>
+            </div>
+            <div class="kpi">
+                <h2 id="inventory-level">450</h2>
+                <p>Inventory Units</p>
+            </div>
+            <div class="kpi">
+                <h2 id="demand-forecast">200</h2>
+                <p>Demand Forecast</p>
+            </div>
+            <div class="kpi">
+                <h2 id="machine-utilization">85%</h2>
+                <p>Machine Utilization</p>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts">
+            <div class="chart">
+                <canvas id="productionChart"></canvas>
+            </div>
+            <div class="chart">
+                <canvas id="inventoryChart"></canvas>
+            </div>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Production Chart
+        const ctx1 = document.getElementById('productionChart').getContext('2d');
+        const productionChart = new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Production Units',
+                    data: [100, 120, 90, 150, 130, 170],
+                    borderColor: '#ff6600',
+                    backgroundColor: 'rgba(255,102,0,0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#fff' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#fff' } },
+                    y: { ticks: { color: '#fff' } }
+                }
+            }
+        });
+
+        // Inventory Chart
+        const ctx2 = document.getElementById('inventoryChart').getContext('2d');
+        const inventoryChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Part A', 'Part B', 'Part C', 'Part D'],
+                datasets: [{
+                    label: 'Inventory Units',
+                    data: [100, 150, 80, 120],
+                    backgroundColor: 'rgba(0,123,255,0.6)',
+                    borderColor: '#007bff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#fff' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#fff' } },
+                    y: { ticks: { color: '#fff' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

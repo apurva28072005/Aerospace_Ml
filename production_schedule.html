@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Schedule</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .schedule-table {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            text-align: center;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Production Schedule</h1>
+
+        <div class="schedule-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Printer</th>
+                        <th>Part</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Utilization %</th>
+                        <th>Adjust Units</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                    <!-- Rows will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <button onclick="saveAdjustments()">Save Adjustments</button>
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <script>
+        // Fetch production schedule from backend
+        async function fetchProductionSchedule() {
+            try {
+                const response = await fetch('/api/production_schedule');
+                const data = await response.json();
+                const tbody = document.getElementById('scheduleTableBody');
+                tbody.innerHTML = '';
+
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.dataset.scheduleId = item.schedule_id; // store schedule ID for updates
+                    tr.innerHTML = `
+                        <td>${item.printer_name}</td>
+                        <td>${item.part_name}</td>
+                        <td>${new Date(item.start_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                        <td>${new Date(item.end_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                        <td>${item.utilization_percent}%</td>
+                        <td><input type="number" value="${item.units}" min="0"></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                console.error('Error fetching production schedule:', error);
+            }
+        }
+
+        // Save adjustments to backend
+        async function saveAdjustments() {
+            const rows = document.querySelectorAll('#scheduleTableBody tr');
+            const adjustments = [];
+
+            rows.forEach(row => {
+                const scheduleId = row.dataset.scheduleId;
+                const units = row.querySelector('input[type="number"]').value;
+                adjustments.push({ schedule_id: scheduleId, units: parseInt(units) });
+            });
+
+            try {
+                const response = await fetch('/api/update_production_units', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ adjustments })
+                });
+                const result = await response.json();
+                alert(result.message);
+                // Re-fetch schedule to refresh table
+                fetchProductionSchedule();
+            } catch (error) {
+                console.error('Error saving adjustments:', error);
+            }
+        }
+
+        // Initial fetch
+        fetchProductionSchedule();
+    </script>
+</body>
+</html>

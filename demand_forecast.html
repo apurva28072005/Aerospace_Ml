@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demand Forecast</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .chart {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .forecast-table {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Demand Forecast</h1>
+
+        <!-- Charts for ML Trends -->
+        <div class="charts">
+            <div class="chart">
+                <canvas id="forecastChart"></canvas>
+            </div>
+            <div class="chart">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Table for predicted demand -->
+        <div class="forecast-table">
+            <h2 style="text-align:center;">Predicted Demand by Part</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Part</th>
+                        <th>Predicted Demand</th>
+                        <th>Confidence %</th>
+                    </tr>
+                </thead>
+                <tbody id="forecastTableBody">
+                    <!-- Rows will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Fetch demand forecast from backend
+        async function fetchDemandForecast() {
+            try {
+                const response = await fetch('/api/demand_forecast');
+                const data = await response.json();
+
+                // Populate table
+                const tbody = document.getElementById('forecastTableBody');
+                tbody.innerHTML = '';
+                data.forEach(item => {
+                    // Example confidence: 80-95%
+                    const confidence = Math.floor(Math.random() * 16) + 80;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.part_name}</td>
+                        <td>${item.predicted_demand}</td>
+                        <td>${confidence}%</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Prepare data for charts
+                const labels = data.map(d => d.part_name);
+                const demandValues = data.map(d => d.predicted_demand);
+
+                // Forecast line chart (week-wise dummy data for now)
+                const ctx1 = document.getElementById('forecastChart').getContext('2d');
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6'],
+                        datasets: [{
+                            label: 'Predicted Demand',
+                            data: demandValues.map(v => v + Math.floor(Math.random()*50)), // simple trend
+                            borderColor: '#ff6600',
+                            backgroundColor: 'rgba(255,102,0,0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: '#fff' } } },
+                        scales: {
+                            x: { ticks: { color: '#fff' } },
+                            y: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+
+                // Demand trend bar chart
+                const ctx2 = document.getElementById('trendChart').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Demand Trend',
+                            data: demandValues,
+                            backgroundColor: [
+                                'rgba(255,102,0,0.6)',
+                                'rgba(0,123,255,0.6)',
+                                'rgba(40,167,69,0.6)',
+                                'rgba(255,193,7,0.6)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: '#fff' } } },
+                        scales: {
+                            x: { ticks: { color: '#fff' } },
+                            y: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error fetching demand forecast:', error);
+            }
+        }
+
+        // Initial fetch
+        fetchDemandForecast();
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings / System Integration</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        label, input, select {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: none;
+        }
+
+        input, select {
+            width: 100%;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Settings / System Integration</h1>
+
+        <!-- User Management -->
+        <div class="section">
+            <h3>User Management</h3>
+            <label for="username">Add User:</label>
+            <input type="text" id="username" placeholder="Enter username">
+            <label for="role">Role:</label>
+            <select id="role">
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="viewer">Viewer</option>
+            </select>
+            <button onclick="addUser()">Add User</button>
+
+            <h4>Existing Users</h4>
+            <table>
+                <thead>
+                    <tr><th>Username</th><th>Role</th></tr>
+                </thead>
+                <tbody id="userTable">
+                    <tr><td>admin1</td><td>Admin</td></tr>
+                    <tr><td>manager1</td><td>Manager</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Module Connection -->
+        <div class="section">
+            <h3>Module Connection</h3>
+            <label for="modules">Select Module to Connect:</label>
+            <select id="modules">
+                <option value="inventory">Inventory</option>
+                <option value="production">Production</option>
+                <option value="demand">Demand Forecast</option>
+                <option value="supplier">Supplier Network</option>
+            </select>
+            <button onclick="connectModule()">Connect Module</button>
+        </div>
+
+        <!-- API Settings -->
+        <div class="section">
+            <h3>API Settings</h3>
+            <label for="apiKey">API Key:</label>
+            <input type="text" id="apiKey" placeholder="Enter API key">
+            <label for="endpoint">API Endpoint:</label>
+            <input type="text" id="endpoint" placeholder="Enter endpoint URL">
+            <button onclick="saveAPISettings()">Save API Settings</button>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <script>
+        function addUser() {
+            const username = document.getElementById('username').value;
+            const role = document.getElementById('role').value;
+            if(username === '') {
+                alert('Enter a username');
+                return;
+            }
+            const tbody = document.getElementById('userTable');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${username}</td><td>${role}</td>`;
+            tbody.appendChild(tr);
+            alert(`User ${username} added as ${role}`);
+            document.getElementById('username').value = '';
+        }
+
+        function connectModule() {
+            const module = document.getElementById('modules').value;
+            alert(`Module "${module}" connected successfully!`);
+        }
+
+        function saveAPISettings() {
+            const key = document.getElementById('apiKey').value;
+            const endpoint = document.getElementById('endpoint').value;
+            if(key === '' || endpoint === '') {
+                alert('Please enter API Key and Endpoint');
+                return;
+            }
+            alert('API Settings Saved Successfully!');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        select {
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: none;
+        }
+
+        .inventory-table {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .low-stock {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .alert {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Inventory Management</h1>
+
+        <!-- Filters -->
+        <div class="filters">
+            <label for="filter">Filter by: </label>
+            <select id="filter" onchange="applyFilter()">
+                <option value="all">All Parts</option>
+                <option value="Raw">Raw Materials</option>
+                <option value="Finished">Finished Parts</option>
+            </select>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="inventory-table">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Part Name</th>
+                        <th>Type</th>
+                        <th>Current Stock</th>
+                        <th>Predicted Shortage</th>
+                        <th>Restock Alert</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <script>
+        // Fetch inventory data from backend
+        async function fetchInventory() {
+            try {
+                const response = await fetch('/api/inventory');
+                const data = await response.json();
+                const tbody = document.querySelector('#inventoryTable tbody');
+                tbody.innerHTML = ''; // Clear existing rows
+
+                const lowStockAlerts = [];
+
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.dataset.type = item.type; // For filtering
+
+                    // Determine Restock Alert
+                    let alertText = '-';
+                    if(item.restock_alert) {
+                        alertText = 'Restock Soon';
+                        lowStockAlerts.push(item.part_name + ' needs restock soon');
+                    } else if(item.current_stock <= item.predicted_shortage) {
+                        alertText = 'Low Stock';
+                        lowStockAlerts.push(item.part_name + ' is low in stock');
+                    }
+
+                    tr.innerHTML = `
+                        <td>${item.part_name}</td>
+                        <td>${item.type}</td>
+                        <td>${item.current_stock}</td>
+                        <td>${item.predicted_shortage}</td>
+                        <td class="${alertText === 'Low Stock' ? 'low-stock' : alertText === 'Restock Soon' ? 'alert' : ''}">${alertText}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Send low stock alerts to backend
+                if(lowStockAlerts.length > 0) {
+                    await sendStockAlerts(lowStockAlerts);
+                }
+
+            } catch (error) {
+                console.error('Error fetching inventory:', error);
+            }
+        }
+
+        // Filter table based on type
+        function applyFilter() {
+            const filterValue = document.getElementById('filter').value;
+            const rows = document.querySelectorAll('#inventoryTable tbody tr');
+
+            rows.forEach(row => {
+                if(filterValue === 'all' || row.dataset.type === filterValue) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Send stock alerts to backend (email/SMS)
+        async function sendStockAlerts(alerts) {
+            try {
+                await fetch('/api/alerts_inventory', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ alerts })
+                });
+                console.log('Stock alerts sent to backend:', alerts);
+            } catch (error) {
+                console.error('Error sending stock alerts:', error);
+            }
+        }
+
+        // Initial fetch
+        fetchInventory();
+    </script>
+</body>
+</html>

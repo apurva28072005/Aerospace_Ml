@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts & Notifications</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .alert-list {
+            max-width: 900px;
+            margin: auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .alert-item {
+            padding: 15px;
+            border-bottom: 1px solid #fff;
+            font-size: 1.1em;
+        }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+        .low-stock { color: #ff4d4d; font-weight: bold; }
+        .high-demand { color: #ffcc00; font-weight: bold; }
+        .supplier-delay { color: #ff6600; font-weight: bold; }
+
+        .config {
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Alerts & Notifications</h1>
+
+        <!-- Alerts List -->
+        <div class="alert-list">
+            <div class="alert-item low-stock">Low Stock Alert: Part X inventory below threshold!</div>
+            <div class="alert-item high-demand">High Demand Spike: Part B demand increased 50% over last week!</div>
+            <div class="alert-item supplier-delay">Supplier Delay: Supplier C delivery delayed by 2 days!</div>
+            <div class="alert-item low-stock">Low Stock Alert: Raw Material A below minimum level!</div>
+        </div>
+
+        <!-- Alert Configuration -->
+        <div class="config">
+            <h3>Alert Configuration</h3>
+            <label><input type="checkbox" checked> Email Alerts</label>
+            <label><input type="checkbox"> SMS Alerts</label>
+            <label><input type="checkbox" checked> Dashboard Alerts</label>
+            <br><br>
+            <button onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <script>
+        function saveSettings() {
+            const email = document.querySelector('input[type="checkbox"]:checked') ? 'enabled' : 'disabled';
+            alert('Alert settings saved!');
+            // You can integrate backend API call here to save alert preferences
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics & Delivery</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .delivery-table {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto 0 40px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .chart-container {
+            max-width: 900px;
+            margin: auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Logistics & Delivery</h1>
+
+        <!-- Delivery Table -->
+        <div class="delivery-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Part</th>
+                        <th>Destination</th>
+                        <th>Route</th>
+                        <th>Estimated Delivery Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Part A</td>
+                        <td>Factory X</td>
+                        <td>Route 1</td>
+                        <td>3h 15m</td>
+                        <td>On Time</td>
+                    </tr>
+                    <tr>
+                        <td>Part B</td>
+                        <td>Factory Y</td>
+                        <td>Route 2</td>
+                        <td>4h 30m</td>
+                        <td>Delayed</td>
+                    </tr>
+                    <tr>
+                        <td>Part C</td>
+                        <td>Factory Z</td>
+                        <td>Route 3</td>
+                        <td>2h 50m</td>
+                        <td>On Time</td>
+                    </tr>
+                    <tr>
+                        <td>Part D</td>
+                        <td>Factory X</td>
+                        <td>Route 4</td>
+                        <td>5h 10m</td>
+                        <td>On Time</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Delivery Status Chart -->
+        <div class="chart-container">
+            <canvas id="deliveryStatusChart"></canvas>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('deliveryStatusChart').getContext('2d');
+        const deliveryStatusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['On Time', 'Delayed'],
+                datasets: [{
+                    data: [3, 1],
+                    backgroundColor: ['rgba(0,255,0,0.6)','rgba(255,77,77,0.6)'],
+                    borderColor: '#fff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#fff', font: { size: 14 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Prediction</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('https://www.shutterstock.com/shutterstock/videos/3459718139/thumb/1.jpg?ip=x480') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .quality-table {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto 0 40px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #fff;
+            text-align: center;
+        }
+
+        th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .high-risk {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        .medium-risk {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .low-risk {
+            color: #4dff4d;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            max-width: 900px;
+            margin: auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+
+        button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff6600;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e65c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="content">
+        <h1>Quality Prediction</h1>
+
+        <!-- Table showing defect probability -->
+        <div class="quality-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Part / Batch</th>
+                        <th>Predicted Defect Probability</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Part A - Batch 1</td>
+                        <td>5%</td>
+                        <td class="low-risk">Low</td>
+                    </tr>
+                    <tr>
+                        <td>Part B - Batch 2</td>
+                        <td>20%</td>
+                        <td class="medium-risk">Medium</td>
+                    </tr>
+                    <tr>
+                        <td>Part C - Batch 1</td>
+                        <td>45%</td>
+                        <td class="high-risk">High</td>
+                    </tr>
+                    <tr>
+                        <td>Part D - Batch 3</td>
+                        <td>10%</td>
+                        <td class="low-risk">Low</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Defect Probability Chart -->
+        <div class="chart-container">
+            <canvas id="defectChart"></canvas>
+        </div>
+
+        <button onclick="location.href='/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('defectChart').getContext('2d');
+        const defectChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Part A','Part B','Part C','Part D'],
+                datasets: [{
+                    label: 'Defect Probability %',
+                    data: [5, 20, 45, 10],
+                    backgroundColor: [
+                        'rgba(0,255,0,0.6)',
+                        'rgba(255,204,0,0.6)',
+                        'rgba(255,77,77,0.6)',
+                        'rgba(0,255,0,0.6)'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    x: { ticks: { color: '#fff' } },
+                    y: { ticks: { color: '#fff' }, min: 0, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
